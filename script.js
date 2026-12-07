@@ -31,6 +31,88 @@ function loadEngine() {
   return engineRequest;
 }
 
+const capEnabled = byId("capEnabled");
+const capMB = byId("capMB");
+
+capEnabled.addEventListener("change", () => {
+  byId("capOptions").hidden = !capEnabled.checked;
+  errorLine.textContent = "";
+  if (capEnabled.checked) capMB.focus();
+});
+
+async function loadRenderer() {
+  if (!window.pdfjsLib) {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "./vendor/pdfjs/pdf.min.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Could not load the PDF size optimizer. Please retry."));
+      document.head.append(script);
+    });
+  }
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.js";
+  return window.pdfjsLib;
+}
+
+// Profiles are ordered from highest to lowest fidelity. Measure the actual PDF
+// for each candidate because JPEG byte sizes depend on page content.
+const qualityProfiles = [
+  [240, .95], [210, .92], [180, .89], [160, .85], [144, .80],
+  [128, .75], [110, .70], [96, .65], [84, .60], [72, .55],
+  [60, .48], [48, .40], [36, .32]
+];
+
+async function renderCandidate(source, dpi, quality, limit, current) {
+  const output = await window.PDFLib.PDFDocument.create();
+  let imageBytes = 0;
+  for (let i = 1; i <= source.numPages; i++) {
+    if (session !== current) throw new Error("Merge cancelled.");
+    const page = await source.getPage(i);
+    const canvas = document.createElement("canvas");
+    try {
+      const box = page.getViewport({ scale: 1 });
+      // Bound the per-page pixel buffer on small devices and oversized pages.
+      const scale = Math.min(dpi / 72, Math.sqrt(8000000 / (box.width * box.height)),
+        4096 / Math.max(box.width, box.height));
+      const view = page.getViewport({ scale });
+      canvas.width = Math.ceil(view.width);
+      canvas.height = Math.ceil(view.height);
+      await page.render({
+        canvasContext: canvas.getContext("2d", { alpha: false }),
+        viewport: view, background: "white"
+      }).promise;
+      const jpeg = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (!jpeg || jpeg.type !== "image/jpeg") throw new Error("This browser could not encode the PDF pages.");
+      imageBytes += jpeg.size;
+      if (imageBytes > limit) return null;
+      const image = await output.embedJpg(await jpeg.arrayBuffer());
+      output.addPage([box.width, box.height]).drawImage(image, { width: box.width, height: box.height });
+    } finally {
+      canvas.width = canvas.height = 0;
+      page.cleanup();
+    }
+  }
+  const bytes = await output.save();
+  return bytes.length <= limit ? bytes : null;
+}
+
+async function fitToLimit(bytes, limit, current) {
+  const renderer = await loadRenderer();
+  const task = renderer.getDocument({ data: bytes, isEvalSupported: false, stopAtErrors: true });
+  try {
+    const source = await task.promise;
+    for (const [dpi, quality] of qualityProfiles) {
+      if (session !== current) throw new Error("Merge cancelled.");
+      statusLine.textContent = "Checking compressed size at " + dpi + " dpi…";
+      const candidate = await renderCandidate(source, dpi, quality, limit, current);
+      if (candidate) return candidate;
+    }
+    throw new Error("These pages could not fit within the chosen size. Increase the limit and try again.");
+  } finally {
+    await task.destroy();
+  }
+}
+
 function formatSize(bytes) {
   const units = ["B", "KB", "MB", "GB"];
   const index = Math.min(Math.floor(Math.log10(Math.max(bytes, 1)) / 3), units.length - 1);
@@ -89,6 +171,7 @@ function render() {
   byId("count").textContent = byId("total").textContent = queue.length;
   byId("size").textContent = formatSize(queue.reduce((total, file) => total + file.size, 0));
   input.disabled = byId("filename").disabled = busy;
+  capEnabled.disabled = capMB.disabled = busy;
   merge.disabled = busy || queue.length < 2;
   byId("actionText").textContent = busy ? "Merging…" : "Merge PDFs";
   byId("actionIcon").textContent = busy ? "" : "↓";
@@ -159,6 +242,12 @@ function download(bytes) {
 
 merge.addEventListener("click", async () => {
   if (busy || queue.length < 2) return;
+  const limit = capEnabled.checked ? Math.floor(capMB.valueAsNumber * 1000000) : Infinity;
+  if (capEnabled.checked && (!Number.isSafeInteger(limit) || limit < 1)) {
+    errorLine.textContent = "Enter a positive maximum size in MB (at least one byte).";
+    capMB.focus();
+    return;
+  }
   const current = session;
   busy = true;
   errorLine.textContent = "";
@@ -182,10 +271,12 @@ merge.addEventListener("click", async () => {
         throw new Error("“" + file.name + "”" + reason);
       }
     }
-    const bytes = await result.save();
+    let bytes = await result.save();
+    if (current !== session) return;
+    if (bytes.length > limit) bytes = await fitToLimit(bytes, limit, current);
     if (current !== session) return;
     download(bytes);
-    statusLine.textContent = "Download started. Your merged PDF contains " + result.getPageCount() + " pages.";
+    statusLine.textContent = "Download started. Your merged PDF contains " + result.getPageCount() + " pages (" + formatSize(bytes.length) + ").";
   } catch (error) {
     if (current === session) {
       statusLine.textContent = "Merge stopped. Your file order has been kept.";
@@ -202,6 +293,9 @@ merge.addEventListener("click", async () => {
 
 window.addEventListener("pagehide", () => {
   session++;
+  capEnabled.checked = false;
+  capMB.value = "5";
+  byId("capOptions").hidden = true;
   queue.length = 0;
   downloads.forEach(revoke);
   busy = false;

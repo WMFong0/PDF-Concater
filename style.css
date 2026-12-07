@@ -75,3 +75,8 @@ footer a, .skip { color: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.cap-toggle { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; cursor: pointer; }
+.cap-toggle input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); }
+#capOptions { margin-top: .65rem; }
+#capHelp { margin: .45rem 0 0; font-size: .85rem; color: var(--muted); }

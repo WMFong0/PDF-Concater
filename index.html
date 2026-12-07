@@ -35,6 +35,12 @@
         <div class="field"><input id="filename" value="merged-document" maxlength="140" aria-describedby="suffix"><span id="suffix">.pdf</span></div>
         <dl><div><dt>Documents</dt><dd id="total">0</dd></div><div><dt>Source size</dt><dd id="size">0 B</dd></div></dl>
         <button id="merge" disabled><span id="actionText">Merge PDFs</span><span id="actionIcon" aria-hidden="true">↓</span></button>
+        <label class="cap-toggle"><input type="checkbox" id="capEnabled" aria-controls="capOptions"> Cap the PDF size to</label>
+        <div id="capOptions" hidden>
+          <label for="capMB">Maximum size (MB)</label>
+          <div class="field"><input id="capMB" type="number" step="any" min="0.000001" inputmode="decimal" value="5" aria-describedby="capHelp"></div>
+          <p id="capHelp">If the merged file exceeds this limit, pages become images. Text selection and interactive links will be lost.</p>
+        </div>
         <p id="status" role="status">Choose at least two PDFs to merge.</p>
         <p id="error" role="alert"></p>
       </section>
