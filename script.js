@@ -35,7 +35,6 @@ const capEnabled = byId("capEnabled");
 const capMB = byId("capMB");
 
 capEnabled.addEventListener("change", () => {
-  byId("capOptions").hidden = !capEnabled.checked;
   errorLine.textContent = "";
   if (capEnabled.checked) capMB.focus();
 });
@@ -295,7 +294,6 @@ window.addEventListener("pagehide", () => {
   session++;
   capEnabled.checked = false;
   capMB.value = "5";
-  byId("capOptions").hidden = true;
   queue.length = 0;
   downloads.forEach(revoke);
   busy = false;

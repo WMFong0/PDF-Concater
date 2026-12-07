@@ -76,7 +76,9 @@ footer a, .skip { color: var(--blue); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-.cap-toggle { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; cursor: pointer; }
-.cap-toggle input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); }
-#capOptions { margin-top: .65rem; }
+.cap-setting { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .55rem; margin-top: 1rem; }
+.cap-setting > label { cursor: pointer; }
+#capEnabled { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); }
+#capOptions { grid-column: 1 / -1; }
+#capEnabled:not(:checked) ~ #capOptions { display: none; }
 #capHelp { margin: .45rem 0 0; font-size: .85rem; color: var(--muted); }

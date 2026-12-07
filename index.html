@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Arrange and merge PDFs privately in your browser.">
   <title>Paperjoin · PDF merger</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=cap-field-2">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
-  <script defer src="./script.js"></script>
+  <script defer src="./script.js?v=cap-field-2"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Skip to workspace</a>
@@ -35,11 +35,14 @@
         <div class="field"><input id="filename" value="merged-document" maxlength="140" aria-describedby="suffix"><span id="suffix">.pdf</span></div>
         <dl><div><dt>Documents</dt><dd id="total">0</dd></div><div><dt>Source size</dt><dd id="size">0 B</dd></div></dl>
         <button id="merge" disabled><span id="actionText">Merge PDFs</span><span id="actionIcon" aria-hidden="true">↓</span></button>
-        <label class="cap-toggle"><input type="checkbox" id="capEnabled" aria-controls="capOptions"> Cap the PDF size to</label>
-        <div id="capOptions" hidden>
-          <label for="capMB">Maximum size (MB)</label>
-          <div class="field"><input id="capMB" type="number" step="any" min="0.000001" inputmode="decimal" value="5" aria-describedby="capHelp"></div>
-          <p id="capHelp">If the merged file exceeds this limit, pages become images. Text selection and interactive links will be lost.</p>
+        <div class="cap-setting">
+          <input type="checkbox" id="capEnabled" aria-controls="capOptions">
+          <label for="capEnabled">Cap the PDF size to</label>
+          <div id="capOptions">
+            <label for="capMB">Maximum size (MB)</label>
+            <div class="field"><input id="capMB" type="number" step="any" min="0.000001" inputmode="decimal" value="5" aria-describedby="capHelp"></div>
+            <p id="capHelp">If the merged file exceeds this limit, pages become images. Text selection and interactive links will be lost.</p>
+          </div>
         </div>
         <p id="status" role="status">Choose at least two PDFs to merge.</p>
         <p id="error" role="alert"></p>
