@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arrange and merge PDFs privately in your browser.">
+  <title>Paperjoin · PDF merger</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="topbar"><div class="wrap masthead">
+    <a class="brand" href="./index.html" aria-label="Paperjoin home"><span class="logo" aria-hidden="true">▱</span>Paperjoin</a>
+    <p>Combine PDFs privately in your browser.</p>
+  </div></header>
+  <main class="wrap" id="workspace" tabindex="-1">
+    <h1>Merge PDFs<span aria-hidden="true">.</span></h1>
+    <p class="intro">Add your documents, arrange the pages by file, and download one PDF.</p>
+    <div class="layout">
+      <section class="card sources" aria-labelledby="queueTitle">
+        <div class="drop" id="drop">
+          <div class="paper" aria-hidden="true">PDF</div>
+          <strong>Drop your PDFs here</strong>
+          <label class="picker">Choose files<input id="files" type="file" multiple accept=".pdf" aria-label="Choose PDF files"></label>
+        </div>
+        <h2 id="queueTitle">File queue <span id="count">0</span></h2>
+        <p id="empty">Your documents will appear here in merge order.</p>
+        <ol id="queue" aria-label="PDF merge order"></ol>
+      </section>
+      <section class="card settings" aria-labelledby="outputTitle">
+        <h2 id="outputTitle">Merged document</h2>
+        <label for="filename">Output filename</label>
+        <div class="field"><input id="filename" value="merged-document" maxlength="140" aria-describedby="suffix"><span id="suffix">.pdf</span></div>
+        <dl><div><dt>Documents</dt><dd id="total">0</dd></div><div><dt>Source size</dt><dd id="size">0 B</dd></div></dl>
+        <button id="merge" disabled><span id="actionText">Merge PDFs</span><span id="actionIcon" aria-hidden="true">↓</span></button>
+        <p id="status" role="status">Choose at least two PDFs to merge.</p>
+        <p id="error" role="alert"></p>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to merge PDF files in this browser.</noscript>
+  </main>
+  <footer class="wrap"><span>© 2026 Paperjoin</span><nav aria-label="Project links"><a id="repo" href="https://github.com/Hopding/pdf-lib">pdf-lib repository ↗</a></nav></footer>
+</body>
+</html>
