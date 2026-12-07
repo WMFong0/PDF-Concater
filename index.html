@@ -7,7 +7,7 @@
   <title>Paperjoin · PDF merger</title>
   <link rel="stylesheet" href="./style.css?v=cap-field-2">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
-  <script defer src="./script.js?v=cap-field-2"></script>
+  <script defer src="./script.js?v=compression-levels-1"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Skip to workspace</a>
@@ -41,7 +41,7 @@
           <div id="capOptions">
             <label for="capMB">Maximum size (MB)</label>
             <div class="field"><input id="capMB" type="number" step="any" min="0.000001" inputmode="decimal" value="5" aria-describedby="capHelp"></div>
-            <p id="capHelp">If the merged file exceeds this limit, pages become images. Text selection and interactive links will be lost.</p>
+            <p id="capHelp">If needed, the app subsets fonts, removes metadata, then compresses PDF objects. Only then does it reduce embedded images, down to 150 dpi.</p>
           </div>
         </div>
         <p id="status" role="status">Choose at least two PDFs to merge.</p>
